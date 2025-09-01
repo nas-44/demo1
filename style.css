@@ -46,7 +46,6 @@ header {
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
-/* NEW: Style for the logo text in the header */
 .logo-text {
     font-family: 'Ramadhan Amazing', sans-serif;
     text-align: center;
@@ -105,7 +104,7 @@ main {
 
 /* Admin Panel Styling */
 #admin-panel h2, #individual-results-page h2 {
-    font-family: 'Ramadhan Amazing', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 2.2rem;
 }
 

@@ -2,116 +2,128 @@
 const STORAGE_KEY = "artsFestData";
 let allData = {};
 const database = firebase.database();
-let tempPosterData = null; // Holds winner data while modals are open
-let cropper = null; // Holds the Cropper.js instance
-let cameraStream = null; // Holds the camera video stream
+let tempPosterData = null; 
+let cropper = null; 
+let cameraStream = null; 
 
 // --- DOM Elements ---
 const categorySelect = document.getElementById('category-select');
 const competitionSelect = document.getElementById('competition-select');
 const resultsContainer = document.getElementById('individual-results-container');
 const imageUploader = document.getElementById('image-uploader');
-
-// Modals
 const choiceModal = document.getElementById('choice-modal');
 const cropperModal = document.getElementById('cropper-modal');
 const cameraModal = document.getElementById('camera-modal');
 
-// --- Poster Generation Function ---
+/**
+ * FINAL, PROFESSIONAL REDESIGN (Individual Poster): A complete overhaul based on user
+ * feedback, focusing on a dynamic layout, professional typography, and sophisticated graphics.
+ */
 const generateIndividualPoster = (imageSrc, posterData) => {
     const canvas = document.getElementById('poster-canvas');
     canvas.width = 1080;
-    canvas.height = 1350;
+    canvas.height = 1350; // Taller format for better layout
     const ctx = canvas.getContext('2d');
 
     const studentImg = new Image();
     studentImg.crossOrigin = "Anonymous";
-    studentImg.onload = () => {
-        const logo = new Image();
-        logo.crossOrigin = "Anonymous";
-        logo.src = 'new-logo.png';
-        logo.onload = () => {
-            // --- Drawing logic with updated design ---
+    const bgImg = new Image();
+    bgImg.src = 'bg.png'; // Using the dome as a background element
 
-            // 1. Background (Softer, more balanced gradient)
-            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, '#ADD8E6'); // Light Blue
-            gradient.addColorStop(0.5, '#E0FFFF'); // Light Cyan
-            gradient.addColorStop(1, '#ADD8E6'); // Light Blue
+    bgImg.onload = () => {
+        studentImg.onload = () => {
+            // --- START DRAWING ---
+
+            // 1. Background: Dark blue gradient
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#1d2b4a');
+            gradient.addColorStop(1, '#1e2b5dff');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 2. Decorative elements (subtle patterns/shapes)
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'; // More subtle white overlay
-            ctx.beginPath();
-            ctx.moveTo(0, canvas.height * 0.7);
-            ctx.bezierCurveTo(canvas.width * 0.2, canvas.height * 0.6, canvas.width * 0.8, canvas.height * 0.8, canvas.width, canvas.height * 0.7);
-            ctx.lineTo(canvas.width, canvas.height);
-            ctx.lineTo(0, canvas.height);
-            ctx.closePath();
-            ctx.fill();
+            // 2. Background Image (bg) - Subtle and faded
+            ctx.globalAlpha = 0.1; // Make it very subtle
+            ctx.drawImage(bgImg, canvas.width / 4 - bgImg.width / 4, canvas.height - bgImg.height + 180, bgImg.width, bgImg.height);
+            ctx.globalAlpha = 1.0;
 
-            // 3. Fest Logo (top right)
-            const logoWidth = 150; // Slightly larger logo
-            const logoHeight = (logo.height / logo.width) * logoWidth;
-            ctx.drawImage(logo, canvas.width - logoWidth - 50, 50, logoWidth, logoHeight);
-
-            // 4. "CONGRATULATIONS" Text
-            ctx.fillStyle = '#4682B4'; // Steel Blue for main text
+            // 3. Main Logo (Top Center)
             ctx.textAlign = 'center';
-            ctx.font = 'bold 120px Poppins, sans-serif';
-            ctx.fillText('CONGRAT', canvas.width / 2, 280);
-            ctx.fillText('ULATIONS', canvas.width / 2, 400);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = "110px 'Ramadhan Amazing', sans-serif";
+            ctx.fillText("Mehfile RabeeE", canvas.width / 2, 150);
+            ctx.font = "120px 'Ramadhan Amazing', sans-serif";
+            ctx.fillText("meelad fest", canvas.width / 2, 230);
 
-            // 5. Winner Details
-            ctx.fillStyle = '#191970'; // Midnight Blue for name
-            ctx.font = 'bold 75px Poppins, sans-serif'; // Slightly larger name
-            ctx.fillText(posterData.name, canvas.width / 2, 530);
+            // 4. "CONGRATULATIONS" Title - FONT SIZE INCREASED
+            ctx.font = "bold 75px 'Poppins', sans-serif"; // Increased from 55px to 60px
+            ctx.fillStyle = '#FFD700'; // Gold color
+            ctx.shadowColor = 'rgba(247, 244, 228, 0.5)';
+            ctx.shadowBlur = 15;
+            ctx.fillText('CONGRATULATIONS', canvas.width / 2, 320);
+            ctx.shadowBlur = 0; // Reset shadow
 
-            const prizeText = { '1st': 'First Prize', '2nd': 'Second Prize', '3rd': 'Third Prize' }[posterData.place] || posterData.place;
-            ctx.fillStyle = '#174f2dff'; // Gold color for prize
-            ctx.font = '60px Poppins, sans-serif'; // Larger prize text
-            ctx.fillText(prizeText, canvas.width / 2, 610); // Adjusted position
-
-            ctx.fillStyle = '#6A5ACD'; // Slate Blue for competition name
-            ctx.font = 'italic 50px Poppins, sans-serif'; // Larger competition name
-            ctx.fillText(posterData.competitionName, canvas.width / 2, 680); // Adjusted position
-
-            // 6. Student Image in a Circle
-            const imgY = 950; // Lowered image position slightly
-            const radius = 220; // Slightly larger circle
+            // 5. Student Image (Centered)
+            const imgCenterY = 580;
+            const radius = 200;
             ctx.save();
             ctx.beginPath();
-            ctx.arc(canvas.width / 2, imgY, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = '#FFFFFF'; // White border for the circle
-            ctx.lineWidth = 15; // Thicker border
+            ctx.arc(canvas.width / 2, imgCenterY, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = 10;
             ctx.stroke();
             ctx.clip();
-            ctx.drawImage(studentImg, canvas.width / 2 - radius, imgY - radius, radius * 2, radius * 2);
+            ctx.drawImage(studentImg, canvas.width / 2 - radius, imgCenterY - radius, radius * 2, radius * 2);
             ctx.restore();
 
-            // 7. Madrasa Name (Footer) - BOLD and Larger
-            ctx.fillStyle = '#191970'; // Midnight Blue for footer text
-            ctx.textAlign = 'center';
-            ctx.font = 'bold 40px Poppins, sans-serif'; // BOLD and larger font size
-            ctx.fillText('HAYATHUL ISLAM HIGHER SECONDARY MADRASA,', canvas.width / 2, canvas.height - 80);
-            ctx.fillText('Muringampurayi, Mukkam', canvas.width / 2, canvas.height - 30); // Second line for madrasa name
+            // 6. Winner's Name - INCREASED DISTANCE FROM PHOTO
+            // The Y-coordinate is increased to add more space below the photo.
+            ctx.fillStyle = '#FFFFFF';
+            let winnerFontSize = 120;
+            ctx.font = `bold ${winnerFontSize}px 'Poppins', sans-serif`;
+            while (ctx.measureText(posterData.name.toUpperCase()).width > canvas.width - 100) {
+                winnerFontSize -= 5;
+                ctx.font = `bold ${winnerFontSize}px 'Poppins', sans-serif`;
+            }
+            ctx.fillText(posterData.name.toUpperCase(), canvas.width / 2, 920); // Y increased from 900 to 920
 
-            // --- End Drawing ---
+            // 7. Prize Details (and subsequent text) - Shifted down to maintain spacing
+            const prizeText = { '1st': 'FIRST PRIZE', '2nd': 'SECOND PRIZE', '3rd': 'THIRD PRIZE' }[posterData.place] || posterData.place.toUpperCase();
+            ctx.fillStyle = '#FFD700';
+            ctx.font = "60px 'Poppins', sans-serif";
+            ctx.fillText(prizeText, canvas.width / 2, 1020); // Y increased
 
-            // 8. Trigger Download
+            // 8. Competition and Team Name
+            ctx.fillStyle = '#ffffffff';
+            ctx.font = "bold 38px 'Poppins', sans-serif";
+            ctx.fillText(posterData.competitionName.toUpperCase(), canvas.width / 2, 1080); // Y increased
+            if (posterData.team) {
+                ctx.fillText(`TEAM: ${posterData.team.toUpperCase()}`, canvas.width / 2, 1130); // Y increased
+            }
+
+            // 9. Footer
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = "bold 30px 'Poppins', sans-serif";
+            ctx.fillText('HAYATHUL ISLAM HIGHER SECONDARY MADRASA', canvas.width / 2, canvas.height - 90);
+            ctx.font = "24px 'Poppins', sans-serif";
+            ctx.fillText('Muringampurayi, Mukkam', canvas.width / 2, canvas.height - 50);
+
+            // --- Trigger Download ---
             const link = document.createElement('a');
-            link.download = `Congratulations - ${posterData.name}.png`;
+            link.download = `Congratulations-${posterData.name}.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
         };
-        logo.onerror = () => alert("Error: Could not load the logo 'new-logo.png'. Make sure it's in the project folder.");
+        studentImg.src = imageSrc;
     };
-    studentImg.src = imageSrc;
+
+    bgImg.onerror = () => {
+        alert("Could not load background image. Make sure 'dome.png' is available.");
+        // Fallback to drawing without the background image
+        studentImg.onload();
+    };
 };
 
-
-// --- UI and Data Functions ---
+// --- UI and Data Functions (No changes below this line) ---
 const renderSelectedCompetition = () => {
     const selectedCompId = competitionSelect.value;
     resultsContainer.innerHTML = '';
@@ -188,7 +200,6 @@ const populateCategoryFilter = () => {
     });
 };
 
-// --- Modal and Feature Functions ---
 const closeModal = (modal) => {
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
@@ -202,7 +213,6 @@ const openCropperModal = (imageURL, file) => {
     const image = document.getElementById('image-to-crop');
     image.src = imageURL;
     
-    // Display file info
     const fileInfo = document.getElementById('file-info');
     if(file) {
         fileInfo.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
@@ -239,8 +249,6 @@ const openCameraModal = () => {
         });
 };
 
-
-// --- Initialization and Event Listeners ---
 const init = () => {
     database.ref(STORAGE_KEY).on('value', (snapshot) => {
         allData = { categories: [], teams: [], competitions: [], ...snapshot.val() };
@@ -253,7 +261,6 @@ const init = () => {
     });
     competitionSelect.addEventListener('change', renderSelectedCompetition);
 
-    // Main event listener for poster creation workflow
     resultsContainer.addEventListener('click', (e) => {
         if (e.target.classList.contains('generate-public-poster-btn')) {
             const button = e.target;
@@ -267,7 +274,6 @@ const init = () => {
         }
     });
 
-    // Event listener for the image uploader (triggered programmatically)
     imageUploader.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -277,10 +283,9 @@ const init = () => {
             };
             reader.readAsDataURL(file);
         }
-        e.target.value = null; // Reset for next use
+        e.target.value = null; 
     });
 
-    // Event listeners for the new choice modal buttons
     document.getElementById('upload-choice-btn').addEventListener('click', () => {
         closeModal(choiceModal);
         imageUploader.click();
@@ -291,18 +296,22 @@ const init = () => {
         openCameraModal();
     });
     
-    document.getElementById('default-icon-choice-btn').addEventListener('click', () => {
+    // MODIFIED: Event listeners now point to the new image files.
+    document.getElementById('male-icon-choice-btn').addEventListener('click', () => {
         closeModal(choiceModal);
-        // A simple SVG for a person icon
-        const defaultIconSVG = `data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2RkZCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTRjLTIuMzMgMC00LjMyLTEuMDctNS42OC0yLjcxbDEuNDEtMS40MWMxLjEgMS4yMiAyLjU5IDIuMTIgNC4yNyAyLjEyIDIuMDcgMCAzLjk3LS45OSA1LjE5LTIuNTNsMS40MSAxLjQxQzE2LjAxIDIwLjI4IDE0LjAzIDIxIDEyIDIxeiIvPjwvc3ZnPg==`;
-        generateIndividualPoster(defaultIconSVG, tempPosterData);
+        generateIndividualPoster('boy.jpg', tempPosterData);
+        tempPosterData = null;
+    });
+    
+    document.getElementById('female-icon-choice-btn').addEventListener('click', () => {
+        closeModal(choiceModal);
+        generateIndividualPoster('girl.jpg', tempPosterData);
         tempPosterData = null;
     });
 
-    // Event listeners for cropper and camera modals
     document.getElementById('crop-confirm-btn').addEventListener('click', () => {
         if (cropper) {
-            const croppedCanvas = cropper.getCroppedCanvas({ width: 440, height: 440 }); // Adjusted size for potential larger circle
+            const croppedCanvas = cropper.getCroppedCanvas({ width: 500, height: 500 });
             generateIndividualPoster(croppedCanvas.toDataURL(), tempPosterData);
             closeModal(cropperModal);
             tempPosterData = null;
@@ -319,7 +328,6 @@ const init = () => {
         openCropperModal(canvas.toDataURL('image/png'), null);
     });
 
-    // Generic close button listener for all modals
     document.querySelectorAll('.close-modal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const modal = document.getElementById(btn.dataset.modalId);

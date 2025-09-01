@@ -183,23 +183,6 @@ const renderPublicView = () => {
 
 // --- Admin Actions ---
 
-/**
- * UPDATED: The poster design has been refined with better colors,
- * alignment, and positioning to improve visual balance and readability.
- */
-/**
- * ULTIMATE REDESIGN: This function has been completely rewritten to generate a
- * poster with a much higher level of creativity, visual depth, and professional polish.
- */
-/**
- * REFINED DESIGN: Incorporating user feedback for a more polished and balanced poster.
- * - Border removed, replaced with subtle edge treatment.
- * - Dome image size and position adjusted for better integration.
- * - "meelad fest" text size increased for improved legibility and balance.
- */
-/**
- * FINAL VERSION: Final user-requested adjustments for dome position and text size.
- */
 const generateCompetitionPoster = (compId) => {
     const competition = (data.competitions || []).find(c => c.id === compId);
     const category = (data.categories || []).find(c => c.id === competition.categoryId);
@@ -235,7 +218,7 @@ const generateCompetitionPoster = (compId) => {
 
         // 3. The Dome: Moved downward for better composition.
         ctx.globalAlpha = 0.2;
-        const domeWidth = 700;
+        const domeWidth = 750;
         const domeHeight = domeWidth * (dome.height / dome.width);
         const domeX = (canvas.width / 2) - (domeWidth / 2);
         const domeY = canvas.height - domeHeight + 50; // Increased Y value moves it down
@@ -249,7 +232,7 @@ const generateCompetitionPoster = (compId) => {
         ctx.fillText("Mehfile RabeeE", canvas.width / 2, 140);
         
         // "meelad fest" text size increased and position adjusted
-        ctx.font = "65px 'Ramadhan Amazing', sans-serif";
+        ctx.font = "85px 'Ramadhan Amazing', sans-serif";
         ctx.fillText("meelad fest", canvas.width / 2, 220);
 
 
@@ -297,7 +280,7 @@ const generateCompetitionPoster = (compId) => {
         ctx.textAlign = 'center';
         ctx.font = "bold 28px 'Poppins', sans-serif";
         ctx.fillText('HAYATHUL ISLAM HIGHER SECONDARY MADRASA', canvas.width / 2, 980);
-        ctx.font = "24px 'Poppins', sans-serif";
+        ctx.font = "bold 24px 'Poppins', sans-serif";
         ctx.fillText('Muringampurayi, Mukkam', canvas.width / 2, 1020);
 
         // --- Trigger Download ---
