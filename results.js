@@ -89,7 +89,7 @@ const generateIndividualPoster = (imageSrc, posterData) => {
             // 7. Prize Details (and subsequent text) - Shifted down to maintain spacing
             const prizeText = { '1st': 'FIRST PRIZE', '2nd': 'SECOND PRIZE', '3rd': 'THIRD PRIZE' }[posterData.place] || posterData.place.toUpperCase();
             ctx.fillStyle = '#FFD700';
-            ctx.font = "60px 'Poppins', sans-serif";
+            ctx.font = "bold 60px 'Poppins', sans-serif";
             ctx.fillText(prizeText, canvas.width / 2, 1020); // Y increased
 
             // 8. Competition and Team Name
@@ -335,5 +335,6 @@ const init = () => {
         });
     });
 };
+
 
 init();
